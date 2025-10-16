@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>McDonald’s Survey Helper</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Mobile-friendly helper to create realistic survey responses for McDonald’s visits." />
+  <style>
+    :root{
+      --bg:#0b0b0c;
+      --card:#141417;
+      --text:#f5f6f7;
+      --muted:#b7bbc2;
+      --accent:#ffd100; /* McD vibes */
+      --accent-ink:#222;
+      --ring:#2a2a31;
+    }
+    @media (prefers-color-scheme: light){
+      :root{
+        --bg:#f7f7f9;
+        --card:#ffffff;
+        --text:#111217;
+        --muted:#5a5f6a;
+        --accent:#ffd100;
+        --accent-ink:#222;
+        --ring:#e9e9f0;
+      }
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      background:var(--bg);
+      color:var(--text);
+      font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Inter,Helvetica,Arial,sans-serif;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+    .wrap{
+      max-width:640px;
+      margin:0 auto;
+      padding:16px;
+    }
+    header{
+      padding:8px 4px 12px;
+    }
+    h1{
+      font-size:1.35rem;
+      margin:0 0 4px;
+      letter-spacing:.2px;
+    }
+    .sub{
+      color:var(--muted);
+      font-size:.95rem;
+      margin:0;
+    }
+    .card{
+      background:var(--card);
+      border:1px solid var(--ring);
+      border-radius:14px;
+      padding:14px;
+      margin:14px 0;
+      box-shadow:0 0 0 1px rgba(0,0,0,0.02), 0 6px 16px rgba(0,0,0,0.08);
+    }
+    label.section-label{
+      display:inline-block;
+      font-weight:600;
+      font-size:.95rem;
+      letter-spacing:.3px;
+      padding:6px 10px;
+      background:var(--accent);
+      color:var(--accent-ink);
+      border-radius:999px;
+      margin-bottom:10px;
+    }
+    ol{
+      margin:10px 0 0 22px;
+      padding:0;
+    }
+    li{ margin:4px 0 6px }
+    .tip{
+      color:var(--muted);
+      font-size:.9rem;
+      margin-top:8px;
+    }
+    .prompt{
+      margin:8px 0 10px;
+      padding:10px 12px;
+      background:transparent;
+      border-left:4px solid var(--accent);
+      color:var(--text);
+    }
+    .row{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+    }
+    button{
+      -webkit-tap-highlight-color: transparent;
+      display:inline-flex; align-items:center; justify-content:center;
+      border:0;
+      border-radius:12px;
+      padding:13px 16px;
+      font-weight:700;
+      letter-spacing:.2px;
+      background:var(--accent);
+      color:var(--accent-ink);
+      min-width:120px;
+      box-shadow:0 2px 0 rgba(0,0,0,.12);
+      cursor:pointer;
+      touch-action:manipulation;
+    }
+    button.secondary{
+      background:#2b2b32;
+      color:var(--text);
+      border:1px solid var(--ring);
+      box-shadow:none;
+    }
+    textarea{
+      width:100%;
+      min-height:170px;
+      border-radius:12px;
+      border:1px solid var(--ring);
+      background:transparent;
+      color:var(--text);
+      padding:12px 12px 44px;
+      resize:vertical;
+      font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Inter,Helvetica,Arial,sans-serif;
+    }
+    .meter{
+      display:flex; justify-content:space-between; gap:10px;
+      font-size:.9rem; color:var(--muted);
+      margin-top:8px;
+    }
+    .bar{
+      height:6px; border-radius:999px; background:#24242a; overflow:hidden; width:100%;
+      border:1px solid var(--ring);
+    }
+    .bar > i{display:block;height:100%;width:0;background:var(--accent)}
+    .actions{
+      display:flex; gap:10px; margin-top:12px; flex-wrap:wrap;
+    }
+    .note{
+      font-size:.86rem; color:var(--muted); margin-top:8px;
+    }
+    .toast{
+      position:fixed; left:50%; bottom:18px; transform:translateX(-50%);
+      background:rgba(20,20,25,.95); color:#fff; padding:10px 14px; border-radius:10px;
+      border:1px solid #2e2e36; opacity:0; pointer-events:none; transition:opacity .2s ease-out;
+    }
+    .toast.show{ opacity:1 }
+    details{
+      background:transparent; border:1px dashed var(--ring); border-radius:12px; padding:10px 12px;
+    }
+    summary{ cursor:pointer; font-weight:600; }
+    .small{ font-size:.88rem; color:var(--muted) }
+    footer{ margin:20px 4px 8px; color:var(--muted); font-size:.85rem; text-align:center }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>McDonald’s Survey Helper</h1>
+      <p class="sub">Quick reference for choices + a generator for the open-ended compliment (Step 14).</p>
+    </header>
+
+    <section class="card" aria-labelledby="inst-label">
+      <label id="inst-label" class="section-label">Instructions</label>
+      <ol>
+        <li>Start</li>
+        <li>With an employee at the restaurant</li>
+        <li>Dine in</li>
+        <li>Highly satisfied</li>
+        <li>Yes to rewards</li>
+        <li>Yes to both</li>
+        <li>Highly satisfied to everything</li>
+        <li>Highly satisfied to everything</li>
+        <li>Burgers, chicken, and fish</li>
+        <li>Big Mac</li>
+        <li>Highly satisfied</li>
+        <li>No to a problem during visit</li>
+        <li>Highly likely to both</li>
+        <li>
+          Open-ended compliment (exact prompt): 
+          <div class="prompt">“Thank you for your feedback. We love to share positive stories with our restaurant teams. Please tell us what you liked best about your experience.”</div>
+          Example (50–100 words):
+          <div class="small">“I liked the employee friendliness, the quality of the food, and the speed of the service. The lobby was clean, quiet, and overall a great place to eat.”</div>
+        </li>
+        <li>Did an employee visit your table after you received your order? <strong>Yes</strong>.</li>
+        <li><strong>4 or more</strong></li>
+        <li><strong>McDonald’s</strong></li>
+        <li><strong>Strongly agree</strong></li>
+        <li><strong>Prefer not to answer</strong></li>
+      </ol>
+      <p class="tip">Use the generator below to create a realistic paragraph for Step 14, then copy it into the survey.</p>
+    </section>
+
+    <section class="card" aria-labelledby="gen-label">
+      <label id="gen-label" class="section-label">Step 14 — Compliment Generator</label>
+
+      <div class="row" style="margin-top:6px; margin-bottom:10px">
+        <button id="generateBtn" type="button" aria-controls="response">Generate</button>
+        <button id="copyBtn" class="secondary" type="button" aria-controls="response">Copy</button>
+      </div>
+
+      <textarea id="response" aria-label="Generated response (50–100 words)" placeholder="Tap Generate for a realistic, generic compliment you can paste into the survey."></textarea>
+
+      <div class="meter" aria-live="polite">
+        <span><strong>Word count:</strong> <span id="wordCount">0</span> (target 50–100)</span>
+      </div>
+      <div class="bar" aria-hidden="true"><i id="barFill"></i></div>
+
+      <p class="note">Tip: You can edit the text after generating. Aim for 50–100 words and keep it positive, specific, and honest.</p>
+
+      <details>
+        <summary>What makes a strong compliment?</summary>
+        <ul class="small">
+          <li>Mention people (friendly greeting, table check-in, helpful cashier).</li>
+          <li>Note speed, accuracy, temperature, and freshness.</li>
+          <li>Reference the space (clean lobby, stocked drink station, tidy bathrooms).</li>
+          <li>Include what you ordered (e.g., Big Mac, fries, drink).</li>
+        </ul>
+      </details>
+    </section>
+
+    <footer>Made for mobile · Works on GitHub Pages as <code>index.html</code></footer>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite">Copied to clipboard</div>
+
+  <script>
+    const RESPONSES = [
+`I had a great experience from the moment I walked in. The cashier greeted me with a genuine smile and helped me use rewards without any hassle. My Big Mac was hot, the fries were crisp, and everything tasted fresh. The lobby and drink station were spotless, and music volume was comfortable for conversation. I appreciated a quick table check-in after my food arrived. Overall, fast service, friendly people, and a clean, relaxed atmosphere made this visit stand out.`,
+`Everything felt easy and welcoming today. The team was upbeat at the counter, explained a promo clearly, and made sure my order was accurate. My Big Mac looked like the menu photo and the fries were perfectly salted. The dining area was clean, tables wiped, and trash emptied. I liked the quick follow-up at the table to see if we needed anything else. It was a smooth, pleasant meal from start to finish with fast service and friendly energy.`,
+`Service was impressively fast without feeling rushed. The employee taking my order was patient, answered a couple menu questions, and applied my rewards. Food quality was excellent—Big Mac was fresh, bun soft, meat hot, and the fries were crisp. The lobby was tidy, floors clean, and napkins and lids well stocked. A staff member checked on us at the table, which was a nice touch. Overall, the combination of speed, accuracy, and hospitality really stood out.`,
+`I appreciated how organized everything felt. Ordering was simple, the screen matched my customizations, and the food arrived quickly. My Big Mac tasted fresh and the fries had that perfect crunch. The dining room looked well cared for, and the condiment area was neat. A team member stopped by to make sure we had sauces and napkins, which made the meal feel attentive. Friendly attitudes, clean surroundings, and great food quality made this a highly satisfying visit.`,
+`The team was cheerful and efficient, which set the tone right away. The cashier helped me redeem points, and the order came out hot and correct. The Big Mac was balanced and fresh, and the fries were golden and crisp. Tables were wiped down and the drink station was orderly. A brief check-in at our table showed genuine care. Overall, it felt like a well-run restaurant where quality, cleanliness, and kindness are taken seriously, making for a great dine-in experience.`,
+`I was impressed by how attentive the staff were. The person at the register made eye contact, offered suggestions, and ensured my reward was applied. The Big Mac was flavorful, with fresh lettuce and a warm bun, and the fries were just salted right. The dining area was calm and clean, with trash handled promptly. Someone checked on us after we sat, which felt thoughtful. It’s nice when a quick meal still feels personal, clean, and consistently good.`,
+`Today’s visit was smooth and enjoyable. Ordering was quick, the receipt matched my choices, and the meal arrived faster than expected. My Big Mac was hot and neatly assembled; fries tasted fresh and had great texture. I noticed the lobby was spotless, and the soda area was stocked and tidy. A staff member asked if we needed refills, which was appreciated. Friendly service, attention to detail, and comfortable seating made this a memorable and satisfying stop.`,
+`I liked how friendly and efficient everyone was. The team handled a short line quickly and still made time to explain rewards. My Big Mac was fresh, with crisp lettuce and warm, soft buns. Fries were hot and crunchy. The dining area looked well maintained—clean floors, wiped tables, and organized condiments. A quick table visit to check on us added a professional touch. The whole experience felt smooth, courteous, and focused on quality and guest comfort.`,
+`Everything felt very well coordinated. The order taker listened carefully and read back my selections, which I appreciated. Food quality was excellent—the Big Mac tasted fresh and the fries were hot and crispy. The restaurant looked clean, including the lobby and drink area. A team member stopped by our table soon after we sat down to make sure we had everything. The combination of accuracy, speed, cleanliness, and polite service made this an easy five-star visit.`,
+`From start to finish, the team delivered. The greeting at the counter felt sincere, and my rewards were applied quickly. My Big Mac had great flavor and arrived hot; fries were crisp with good seasoning. The dining room was comfortable and tidy, with clean tables and stocked napkins. A brief check-in after we started eating showed real attentiveness. It’s nice to see consistent quality in both the food and the service, making dine-in relaxing and enjoyable.`,
+`Staff energy was positive and helpful. The cashier walked me through the rewards app and made sure the total looked right. Food came out quickly and tasted fresh—Big Mac was warm and neatly stacked, fries were crunchy without being greasy. The lobby looked clean, and the beverage area was organized. A team member checked in at our table to see if we needed sauces, which was thoughtful. Overall, fast service, good food, and a clean, friendly atmosphere.`,
+`I appreciated the attention to detail during a busy time. The employee confirmed my order, applied rewards correctly, and kept the line moving. The Big Mac was hot with fresh toppings, and the fries were perfectly crisp. The seating area was clean and inviting, and the music was at a pleasant level. A quick table visit to offer napkins and sauces made us feel cared for. It was an easy, enjoyable meal where both service and food quality were excellent.`,
+`The visit felt seamless. Ordering was simple, rewards were recognized immediately, and our meal came out quickly. The Big Mac tasted fresh and well-prepared, and the fries were hot and lightly salted. The lobby was very clean, with tidy tables and an organized condiment station. A staff member checked in once we sat down, which added a nice personal touch. Friendly faces, clean space, and reliable food made the experience highly satisfying from beginning to end.`,
+`Service stood out for its kindness and speed. The counter team guided me through using points and double-checked modifications. The Big Mac arrived hot with crisp lettuce and a soft bun, and the fries were just the right texture. The dining room felt comfortable—clean tables, clear floors, and stocked napkins. A quick table check to see if we needed anything else made a difference. It was exactly what you want in a dine-in meal: fast, friendly, and consistent.`,
+`Great balance of hospitality and efficiency. The cashier greeted me warmly, answered a couple questions, and handled rewards in seconds. Food was excellent—Big Mac was fresh and flavorful, fries were hot and crispy. The lobby felt cared for, with clean seating and a tidy drink station. A staff member stopped by to make sure we had sauces and napkins, which was appreciated. Altogether, a smooth, enjoyable experience that made dine-in comfortable and satisfying.`
+    ];
+
+    const response = document.getElementById('response');
+    const wordCountEl = document.getElementById('wordCount');
+    const barFill = document.getElementById('barFill');
+    const toast = document.getElementById('toast');
+    const generateBtn = document.getElementById('generateBtn');
+    const copyBtn = document.getElementById('copyBtn');
+
+    let lastIndex = -1;
+
+    function countWords(txt){
+      return (txt.trim().match(/\b[\w’'-]+\b/g) || []).length;
+    }
+    function updateMeter(){
+      const n = countWords(response.value);
+      wordCountEl.textContent = n;
+      const pct = Math.max(0, Math.min(1, (n-50)/(100-50)));
+      barFill.style.width = (pct*100) + '%';
+    }
+    function randIndex(){
+      if (RESPONSES.length < 2) return 0;
+      let i = Math.floor(Math.random()*RESPONSES.length);
+      if (i === lastIndex) i = (i+1) % RESPONSES.length;
+      lastIndex = i;
+      return i;
+    }
+    function generate(){
+      const text = RESPONSES[randIndex()];
+      response.value = text;
+      updateMeter();
+      response.focus();
+      // Move cursor to end for easy editing on mobile
+      response.setSelectionRange(response.value.length, response.value.length);
+    }
+    async function copyText(){
+      const text = response.value;
+      if (!text.trim()) { showToast('Nothing to copy'); return; }
+      try{
+        await navigator.clipboard.writeText(text);
+        showToast('Copied to clipboard');
+      }catch(e){
+        // Fallback
+        response.select();
+        document.execCommand('copy');
+        showToast('Copied');
+      }
+    }
+    function showToast(msg){
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(()=>toast.classList.remove('show'), 1400);
+    }
+
+    generateBtn.addEventListener('click', generate);
+    copyBtn.addEventListener('click', copyText);
+    response.addEventListener('input', updateMeter);
+
+    // Auto-generate once on load for convenience
+    generate();
+  </script>
+</body>
+</html>
